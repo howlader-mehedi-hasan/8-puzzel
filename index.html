@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-Puzzle Pro | Modern Web Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-neutral-950 text-white min-h-screen flex flex-col font-['Inter'] selection:bg-indigo-500/30">
+
+    <header class="p-6 flex flex-col md:flex-row justify-between items-center gap-4 max-w-6xl mx-auto w-full">
+        <h1 class="text-3xl font-['Outfit'] font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">
+            8-PUZZLE PRO
+        </h1>
+        
+        <div class="flex items-center gap-3 bg-neutral-900/50 p-2 pl-4 rounded-full border border-white/5 backdrop-blur-xl">
+            <input id="search-input" type="text" placeholder="Search theme (e.g. Galaxy)" 
+                class="bg-transparent outline-none text-sm w-40 md:w-64 placeholder:text-neutral-500">
+            <button id="search-btn" class="bg-indigo-600 hover:bg-indigo-500 transition-all px-4 py-1.5 rounded-full text-xs font-semibold">
+                Apply Image
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col lg:flex-row items-center justify-center gap-12 p-6 max-w-6xl mx-auto w-full">
+        
+        <!-- Game Stats & Settings -->
+        <div class="flex flex-col gap-6 w-full lg:w-64">
+            <div class="grid grid-cols-2 lg:grid-cols-1 gap-4">
+                <div class="bg-neutral-900 p-4 rounded-2xl border border-white/5 text-center">
+                    <p class="text-xs uppercase tracking-widest text-neutral-500 font-bold mb-1">Time</p>
+                    <p id="timer" class="text-2xl font-['Outfit'] font-bold">00:00</p>
+                </div>
+                <div class="bg-neutral-900 p-4 rounded-2xl border border-white/5 text-center">
+                    <p class="text-xs uppercase tracking-widest text-neutral-500 font-bold mb-1">Moves</p>
+                    <p id="move-count" class="text-2xl font-['Outfit'] font-bold">0</p>
+                </div>
+            </div>
+
+            <div class="bg-neutral-900 p-4 rounded-2xl border border-white/5 space-y-4">
+                <p class="text-xs uppercase tracking-widest text-neutral-500 font-bold text-center">Settings</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-neutral-300">Show Numbers</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-numbers" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-neutral-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+                <div class="space-y-2">
+                    <p class="text-[10px] text-neutral-500 text-center uppercase">Best Score</p>
+                    <p id="best-score" class="text-sm font-bold text-center text-indigo-400">--</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Board -->
+        <div class="relative group">
+            <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+            <div id="game-board" class="relative bg-neutral-900 p-3 rounded-2xl border border-white/10 grid grid-cols-3 gap-2 w-[320px] h-[320px] md:w-[450px] md:h-[450px]">
+                <!-- Tiles will be generated here -->
+            </div>
+            
+            <!-- Win Message Overlay -->
+            <div id="win-overlay" class="absolute inset-0 bg-black/80 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500 z-10">
+                <h2 class="text-4xl font-extrabold text-indigo-400 mb-2">Solved!</h2>
+                <p id="win-msg" class="text-neutral-300 mb-6">Great job!</p>
+                <button onclick="shuffleGame()" class="bg-indigo-600 px-8 py-3 rounded-xl font-bold hover:scale-105 transition-transform">Play Again</button>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex flex-col gap-4 w-full lg:w-64">
+            <button id="shuffle-btn" class="group relative w-full bg-neutral-900 border border-white/10 p-4 rounded-2xl overflow-hidden hover:border-indigo-500/50 transition-colors">
+                <span class="relative z-10 font-bold">Shuffle</span>
+                <div class="absolute inset-0 bg-indigo-600/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+            </button>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <button id="hint-btn" class="bg-neutral-900 border border-white/10 p-3 rounded-2xl text-sm font-semibold hover:bg-neutral-800 transition-colors">Hint</button>
+                <button id="solve-btn" class="bg-indigo-600/20 border border-indigo-500/30 p-3 rounded-2xl text-sm font-semibold text-indigo-400 hover:bg-indigo-600/30 transition-colors">Auto Solve</button>
+            </div>
+
+            <!-- Mobile D-Pad (Visible on small screens) -->
+            <div id="d-pad" class="lg:hidden mt-4 grid grid-cols-3 gap-2 max-w-[180px] mx-auto opacity-50">
+                <div></div>
+                <button class="d-btn p-4 bg-neutral-800 rounded-xl" data-dir="up">↑</button>
+                <div></div>
+                <button class="d-btn p-4 bg-neutral-800 rounded-xl" data-dir="left">←</button>
+                <button class="d-btn p-4 bg-neutral-800 rounded-xl" data-dir="down">↓</button>
+                <button class="d-btn p-4 bg-neutral-800 rounded-xl" data-dir="right">→</button>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="mt-4 p-4 text-[11px] text-neutral-500 leading-relaxed text-center hidden lg:block">
+                Use <span class="text-neutral-400">Arrow Keys</span> or <span class="text-neutral-400">Numpad</span> to move tiles. 
+                Search for an image to change the puzzle theme.
+            </div>
+        </div>
+    </main>
+
+    <footer class="p-8 text-center text-neutral-500 text-xs uppercase tracking-widest border-t border-white/5 bg-neutral-900/30 backdrop-blur-sm mt-auto">
+        <p class="mb-2 opacity-50">Built with Premium Ethics & Performance</p>
+        <p>Created by <a href="https://howlader-mehedi-hasan.github.io/portfoleo/" target="_blank" class="text-indigo-400 hover:text-indigo-300 transition-colors font-bold tracking-normal normal-case">Mehedi Hasan</a></p>
+    </footer>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
